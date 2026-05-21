@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login Portal & Task Management System</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+    body{background:#f4f6f9;color:#1f2937}.hidden{display:none!important}
+    .login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#1e3a8a,#dc2626)}
+    .login-card{width:100%;max-width:420px;background:#fff;padding:30px;border-radius:18px;box-shadow:0 15px 40px rgba(0,0,0,.25)}
+    .login-card h1{text-align:center;margin-bottom:8px;color:#1e3a8a}.login-card p{text-align:center;margin-bottom:25px;color:#6b7280}
+    label{display:block;margin-bottom:6px;font-weight:bold;font-size:14px}
+    input,select,textarea{width:100%;padding:11px;margin-bottom:14px;border:1px solid #d1d5db;border-radius:10px;outline:none}
+    textarea{min-height:80px;resize:vertical}
+    button{border:none;padding:11px 15px;border-radius:10px;cursor:pointer;font-weight:bold}
+    .btn-primary{background:#1e3a8a;color:white}.btn-danger{background:#dc2626;color:white}.btn-warning{background:#f59e0b;color:white}.btn-success{background:#16a34a;color:white}.btn-light{background:#e5e7eb;color:#111827}.full-btn{width:100%}
+    .app{display:flex;min-height:100vh}.sidebar{width:250px;background:#111827;color:white;padding:22px;position:fixed;top:0;bottom:0;left:0}
+    .sidebar h2{margin-bottom:5px;font-size:20px}.sidebar small{color:#9ca3af}.nav{margin-top:30px;display:grid;gap:10px}
+    .nav button{width:100%;text-align:left;background:transparent;color:white;border:1px solid #374151}.nav button:hover,.nav button.active{background:#1e3a8a}
+    .main{margin-left:250px;width:calc(100% - 250px);padding:24px}.topbar{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-bottom:22px;background:white;padding:18px;border-radius:16px;box-shadow:0 5px 20px rgba(0,0,0,.05)}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:22px}.card{background:white;padding:18px;border-radius:16px;box-shadow:0 5px 20px rgba(0,0,0,.05)}
+    .card h3{font-size:14px;color:#6b7280;margin-bottom:8px}.card .number{font-size:30px;font-weight:bold}.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    table{width:100%;border-collapse:collapse;margin-top:10px}th,td{padding:12px;border-bottom:1px solid #e5e7eb;text-align:left;font-size:14px;vertical-align:top}th{background:#f9fafb}
+    .badge{display:inline-block;padding:5px 9px;border-radius:999px;font-size:12px;font-weight:bold}.green{background:#dcfce7;color:#166534}.blue{background:#dbeafe;color:#1e40af}.yellow{background:#fef3c7;color:#92400e}.red{background:#fee2e2;color:#991b1b}.gray{background:#e5e7eb;color:#374151}
+    .actions{display:flex;flex-wrap:wrap;gap:6px}.actions button{padding:7px 9px;font-size:12px}
+    .alert-box{background:#fff7ed;border-left:5px solid #f97316;padding:14px;border-radius:12px;margin-bottom:12px}.section{display:none}.section.active{display:block}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:999}.modal-card{background:white;padding:22px;width:100%;max-width:520px;border-radius:16px}.modal-card h2{margin-bottom:15px}
+    @media(max-width:800px){.app{display:block}.sidebar{position:static;width:100%}.main{margin-left:0;width:100%}.grid-2{grid-template-columns:1fr}.topbar{flex-direction:column;align-items:flex-start}}
+  </style>
+</head>
+<body>
+  <div id="loginPage" class="login-page">
+    <div class="login-card">
+      <h1>Login Portal</h1><p>Task Management System</p>
+      <label>Username</label><input type="text" id="loginUsername" placeholder="Enter username" />
+      <label>Password</label><input type="password" id="loginPassword" placeholder="Enter password" />
+      <button class="btn-primary full-btn" onclick="login()">Login</button>
+      <p style="margin-top:18px;font-size:13px;line-height:1.5;">Default Admin:<br>Username: <b>admin</b><br>Password: <b>admin123</b></p>
+    </div>
+  </div>
+
+  <div id="app" class="app hidden">
+    <aside class="sidebar">
+      <h2>Task Portal</h2><small id="currentUserText"></small>
+      <div class="nav">
+        <button onclick="showSection('dashboardSection', this)" class="active">Dashboard</button>
+        <button id="usersNav" onclick="showSection('usersSection', this)">Manage Users</button>
+        <button id="createTaskNav" onclick="showSection('createTaskSection', this)">Create Task</button>
+        <button onclick="showSection('tasksSection', this)">Tasks</button>
+        <button onclick="showSection('alertsSection', this)">Alerts</button>
+        <button class="btn-danger" onclick="logout()">Logout</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div><h1 id="pageTitle">Dashboard</h1><p id="todayText"></p></div>
+        <button class="btn-light" onclick="printReport()">Print Report</button>
+      </div>
+
+      <section id="dashboardSection" class="section active">
+        <div class="cards" id="dashboardCards"></div>
+        <div class="card"><h2>Recent Task Updates</h2><div id="recentUpdates"></div></div>
+      </section>
+
+      <section id="usersSection" class="section">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Create User Login</h2>
+            <label>Full Name</label><input id="newFullName" placeholder="Employee full name" />
+            <label>Username</label><input id="newUsername" placeholder="Username" />
+            <label>Password</label><input id="newPassword" placeholder="Password" />
+            <label>Role</label><select id="newRole"><option value="user">User / Employee</option><option value="admin">Administrator</option></select>
+            <button class="btn-primary" onclick="createUser()">Create User</button>
+          </div>
+          <div class="card"><h2>Users List</h2><div id="usersTable"></div></div>
+        </div>
+      </section>
+
+      <section id="createTaskSection" class="section">
+        <div class="card">
+          <h2>Assign New Task</h2>
+          <label>Task Title</label><input id="taskTitle" placeholder="Enter task title" />
+          <label>Description</label><textarea id="taskDescription" placeholder="Enter task details"></textarea>
+          <label>Assign To</label><select id="assignTo"></select>
+          <label>Priority</label><select id="taskPriority"><option>Low</option><option>Normal</option><option>High</option><option>Urgent</option></select>
+          <label>Deadline</label><input type="date" id="taskDeadline" />
+          <button class="btn-primary" onclick="createTask()">Assign Task</button>
+        </div>
+      </section>
+
+      <section id="tasksSection" class="section">
+        <div class="card"><h2>Task List</h2><input id="taskSearch" placeholder="Search task..." oninput="renderTasks()" /><div id="tasksTable"></div></div>
+      </section>
+
+      <section id="alertsSection" class="section">
+        <div class="card"><h2>Deadline Alerts</h2><div id="alertsList"></div></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="editUserModal" class="modal hidden">
+    <div class="modal-card">
+      <h2>Edit User</h2><input type="hidden" id="editUserId" />
+      <label>Full Name</label><input id="editFullName" />
+      <label>Username</label><input id="editUsername" />
+      <label>Password</label><input id="editPassword" />
+      <label>Role</label><select id="editRole"><option value="user">User / Employee</option><option value="admin">Administrator</option></select>
+      <div class="actions"><button class="btn-primary" onclick="saveUserEdit()">Save Changes</button><button class="btn-light" onclick="closeModal('editUserModal')">Cancel</button></div>
+    </div>
+  </div>
+
+  <div id="taskUpdateModal" class="modal hidden">
+    <div class="modal-card">
+      <h2>Update Task</h2><input type="hidden" id="updateTaskId" />
+      <label>Status</label><select id="updateTaskStatus"><option>Pending</option><option>Working</option><option>Accomplished</option></select>
+      <label>Remarks / Progress Update</label><textarea id="updateTaskRemarks" placeholder="Write update or accomplishment note"></textarea>
+      <button class="btn-primary" onclick="saveTaskUpdate()">Save Update</button>
+      <button class="btn-light" onclick="closeModal('taskUpdateModal')">Cancel</button>
+    </div>
+  </div>
+
+  <script>
+    let currentUser=null;
+    function getData(key,fallback){return JSON.parse(localStorage.getItem(key))||fallback}
+    function saveData(key,data){localStorage.setItem(key,JSON.stringify(data))}
+    function initializeData(){if(!getData('users',null)){saveData('users',[{id:1,fullName:'System Administrator',username:'admin',password:'admin123',role:'admin',status:'Active'}])}if(!getData('tasks',null))saveData('tasks',[])}
+    initializeData();
+
+    function login(){const username=document.getElementById('loginUsername').value.trim();const password=document.getElementById('loginPassword').value.trim();const user=getData('users',[]).find(u=>u.username===username&&u.password===password);if(!user){alert('Invalid username or password.');return}if(user.status==='Suspended'){alert('Your account is suspended. Please contact the administrator.');return}currentUser=user;document.getElementById('loginPage').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('currentUserText').innerText=`${user.fullName} (${user.role})`;document.getElementById('usersNav').style.display=user.role==='admin'?'block':'none';document.getElementById('createTaskNav').style.display=user.role==='admin'?'block':'none';renderAll()}
+    function logout(){currentUser=null;document.getElementById('loginUsername').value='';document.getElementById('loginPassword').value='';document.getElementById('loginPage').classList.remove('hidden');document.getElementById('app').classList.add('hidden')}
+    function showSection(id,button){document.querySelectorAll('.section').forEach(sec=>sec.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(btn=>btn.classList.remove('active'));button.classList.add('active');document.getElementById('pageTitle').innerText=button.innerText;renderAll()}
+
+    function createUser(){const users=getData('users',[]);const fullName=document.getElementById('newFullName').value.trim();const username=document.getElementById('newUsername').value.trim();const password=document.getElementById('newPassword').value.trim();const role=document.getElementById('newRole').value;if(!fullName||!username||!password){alert('Please complete all user fields.');return}if(users.some(u=>u.username===username)){alert('Username already exists.');return}users.push({id:Date.now(),fullName,username,password,role,status:'Active'});saveData('users',users);document.getElementById('newFullName').value='';document.getElementById('newUsername').value='';document.getElementById('newPassword').value='';renderAll();alert('User created successfully.')}
+    function renderUsers(){const users=getData('users',[]);let html='<table><thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody>';users.forEach(user=>{html+=`<tr><td>${user.fullName}</td><td>${user.username}</td><td>${user.role}</td><td><span class="badge ${user.status==='Active'?'green':'red'}">${user.status}</span></td><td><div class="actions"><button class="btn-primary" onclick="openEditUser(${user.id})">Edit</button><button class="btn-warning" onclick="toggleSuspend(${user.id})">${user.status==='Active'?'Suspend':'Activate'}</button>${user.username!=='admin'?`<button class="btn-danger" onclick="deleteUser(${user.id})">Remove</button>`:''}</div></td></tr>`});html+='</tbody></table>';document.getElementById('usersTable').innerHTML=html}
+    function openEditUser(id){const user=getData('users',[]).find(u=>u.id===id);if(!user)return;document.getElementById('editUserId').value=user.id;document.getElementById('editFullName').value=user.fullName;document.getElementById('editUsername').value=user.username;document.getElementById('editPassword').value=user.password;document.getElementById('editRole').value=user.role;document.getElementById('editUserModal').classList.remove('hidden')}
+    function saveUserEdit(){const users=getData('users',[]);const id=Number(document.getElementById('editUserId').value);const index=users.findIndex(u=>u.id===id);if(index===-1)return;users[index].fullName=document.getElementById('editFullName').value.trim();users[index].username=document.getElementById('editUsername').value.trim();users[index].password=document.getElementById('editPassword').value.trim();users[index].role=document.getElementById('editRole').value;saveData('users',users);closeModal('editUserModal');renderAll()}
+    function toggleSuspend(id){const users=getData('users',[]);const user=users.find(u=>u.id===id);if(!user)return;user.status=user.status==='Active'?'Suspended':'Active';saveData('users',users);renderAll()}
+    function deleteUser(id){if(!confirm('Are you sure you want to remove this user?'))return;saveData('users',getData('users',[]).filter(u=>u.id!==id));renderAll()}
+    function renderAssignTo(){const users=getData('users',[]).filter(u=>u.role==='user'&&u.status==='Active');document.getElementById('assignTo').innerHTML=users.map(u=>`<option value="${u.id}">${u.fullName}</option>`).join('')}
+    function createTask(){const title=document.getElementById('taskTitle').value.trim();const description=document.getElementById('taskDescription').value.trim();const assignedTo=Number(document.getElementById('assignTo').value);const priority=document.getElementById('taskPriority').value;const deadline=document.getElementById('taskDeadline').value;if(!title||!description||!assignedTo||!deadline){alert('Please complete all task fields.');return}const tasks=getData('tasks',[]);tasks.push({id:Date.now(),title,description,assignedTo,priority,deadline,status:'Pending',remarks:'',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});saveData('tasks',tasks);document.getElementById('taskTitle').value='';document.getElementById('taskDescription').value='';document.getElementById('taskDeadline').value='';renderAll();alert('Task assigned successfully.')}
+    function getTaskVisibility(tasks){return currentUser.role==='admin'?tasks:tasks.filter(t=>t.assignedTo===currentUser.id)}
+    function getUserName(id){const user=getData('users',[]).find(u=>u.id===id);return user?user.fullName:'Unknown User'}
+    function getDeadlineStatus(task){if(task.status==='Accomplished')return'Accomplished';const today=new Date();today.setHours(0,0,0,0);const deadline=new Date(task.deadline);const diffDays=Math.ceil((deadline-today)/(1000*60*60*24));if(diffDays<0)return'Overdue';if(diffDays<=2)return'Near Deadline';return'On Track'}
+    function statusClass(status){if(status==='Accomplished')return'green';if(status==='Working')return'blue';if(status==='Pending')return'gray';if(status==='Near Deadline')return'yellow';if(status==='Overdue')return'red';return'gray'}
+    function renderTasks(){const search=document.getElementById('taskSearch')?.value?.toLowerCase()||'';const tasks=getTaskVisibility(getData('tasks',[])).filter(t=>t.title.toLowerCase().includes(search)||t.description.toLowerCase().includes(search)||getUserName(t.assignedTo).toLowerCase().includes(search));let html='<table><thead><tr><th>Task</th><th>Assigned To</th><th>Priority</th><th>Deadline</th><th>Status</th><th>Alert</th><th>Action</th></tr></thead><tbody>';tasks.forEach(task=>{const alertStatus=getDeadlineStatus(task);html+=`<tr><td><b>${task.title}</b><br><small>${task.description}</small><br><small>Remarks: ${task.remarks||'None'}</small></td><td>${getUserName(task.assignedTo)}</td><td>${task.priority}</td><td>${task.deadline}</td><td><span class="badge ${statusClass(task.status)}">${task.status}</span></td><td><span class="badge ${statusClass(alertStatus)}">${alertStatus}</span></td><td><div class="actions"><button class="btn-primary" onclick="openTaskUpdate(${task.id})">Update</button>${currentUser.role==='admin'?`<button class="btn-danger" onclick="deleteTask(${task.id})">Remove</button>`:''}</div></td></tr>`});html+='</tbody></table>';document.getElementById('tasksTable').innerHTML=html}
+    function openTaskUpdate(id){const task=getData('tasks',[]).find(t=>t.id===id);if(!task)return;document.getElementById('updateTaskId').value=task.id;document.getElementById('updateTaskStatus').value=task.status;document.getElementById('updateTaskRemarks').value=task.remarks;document.getElementById('taskUpdateModal').classList.remove('hidden')}
+    function saveTaskUpdate(){const tasks=getData('tasks',[]);const id=Number(document.getElementById('updateTaskId').value);const task=tasks.find(t=>t.id===id);if(!task)return;task.status=document.getElementById('updateTaskStatus').value;task.remarks=document.getElementById('updateTaskRemarks').value.trim();task.updatedAt=new Date().toISOString();saveData('tasks',tasks);closeModal('taskUpdateModal');renderAll()}
+    function deleteTask(id){if(!confirm('Are you sure you want to remove this task?'))return;saveData('tasks',getData('tasks',[]).filter(t=>t.id!==id));renderAll()}
+    function renderDashboard(){const users=getData('users',[]);const tasks=getTaskVisibility(getData('tasks',[]));const activeUsers=users.filter(u=>u.status==='Active').length;const suspendedUsers=users.filter(u=>u.status==='Suspended').length;const pending=tasks.filter(t=>t.status==='Pending').length;const working=tasks.filter(t=>t.status==='Working').length;const accomplished=tasks.filter(t=>t.status==='Accomplished').length;const overdue=tasks.filter(t=>getDeadlineStatus(t)==='Overdue').length;let cards='';if(currentUser.role==='admin'){cards+=cardHtml('Total Users',users.length)+cardHtml('Active Users',activeUsers)+cardHtml('Suspended Users',suspendedUsers)}cards+=cardHtml('Total Tasks',tasks.length)+cardHtml('Pending',pending)+cardHtml('Working',working)+cardHtml('Accomplished',accomplished)+cardHtml('Overdue',overdue);document.getElementById('dashboardCards').innerHTML=cards;const recent=[...tasks].sort((a,b)=>new Date(b.updatedAt)-new Date(a.updatedAt)).slice(0,5);document.getElementById('recentUpdates').innerHTML=recent.length?recent.map(t=>`<div class="alert-box"><b>${t.title}</b><br>Assigned to: ${getUserName(t.assignedTo)}<br>Status: <span class="badge ${statusClass(t.status)}">${t.status}</span><br>Last Update: ${new Date(t.updatedAt).toLocaleString()}</div>`).join(''):'<p>No task updates yet.</p>'}
+    function cardHtml(title,number){return`<div class="card"><h3>${title}</h3><div class="number">${number}</div></div>`}
+    function renderAlerts(){const alerts=getTaskVisibility(getData('tasks',[])).filter(t=>['Near Deadline','Overdue'].includes(getDeadlineStatus(t)));document.getElementById('alertsList').innerHTML=alerts.length?alerts.map(t=>`<div class="alert-box"><b>${t.title}</b><br>Assigned to: ${getUserName(t.assignedTo)}<br>Deadline: ${t.deadline}<br>Alert: <span class="badge ${statusClass(getDeadlineStatus(t))}">${getDeadlineStatus(t)}</span></div>`).join(''):'<p>No deadline alerts.</p>'}
+    function closeModal(id){document.getElementById(id).classList.add('hidden')}
+    function renderAll(){document.getElementById('todayText').innerText=new Date().toDateString();renderDashboard();renderUsers();renderAssignTo();renderTasks();renderAlerts()}
+    function printReport(){window.print()}
+  </script>
+</body>
+</html>

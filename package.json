@@ -1,0 +1,11 @@
+{
+  "name": "task-login-portal",
+  "version": "1.0.0",
+  "description": "Login portal and task management dashboard using HTML, CSS, JavaScript, and localStorage.",
+  "main": "index.html",
+  "scripts": {
+    "start": "echo \"Open index.html in your browser\""
+  },
+  "author": "Vincent Briones",
+  "license": "MIT"
+}
